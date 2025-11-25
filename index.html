@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Current Electricity Quest - ICSE Class 10 Physics</title>
+<style>
+  :root {
+    --color-primary: #007BFF;
+    --color-success: #28a745;
+    --color-danger: #dc3545;
+    --color-bg: #f8f9fa;
+    --color-card: #fff;
+    --color-text: #2d2d2d;
+    --color-border: #ccc;
+    --color-secondary: #6610f2;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding: 20px;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .header {
+    background: var(--color-card);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .header h1 {
+    color: var(--color-primary);
+    font-size: 2.5rem;
+    margin-bottom: 5px;
+  }
+  .header p {
+    font-size: 1.2rem;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .stat-card {
+    background: var(--color-card);
+    padding: 15px 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    text-align: center;
+    flex: 1 1 130px;
+  }
+  .stat-card h4 {
+    color: #666;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    text-transform: uppercase;
+  }
+  .stat-card .value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--color-primary);
+  }
+  .game-area {
+    background: var(--color-card);
+    border-radius: 15px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.12);
+    padding: 30px;
+    min-height: 350px;
+  }
+  .menu, .quiz, .result {
+    display: none;
+  }
+  .active {
+    display: block;
+  }
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+    gap: 20px;
+  }
+  .level-box {
+    background: var(--color-secondary);
+    color: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    transition: transform 0.3s ease;
+    position: relative;
+  }
+  .level-box:hover {
+    transform: translateY(-7px);
+  }
+  .level-box.locked {
+    background: #999;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+  }
+  .level-box h3 {
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+  }
+  .level-box p {
+    font-size: 0.95rem;
+    opacity: 0.85;
+  }
+  .stars {
+    margin-top: 12px;
+    font-size: 1.4rem;
+    user-select: none;
+  }
+  .question-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--color-primary);
+  }
+  .timer {
+    font-weight: 700;
+    color: var(--color-danger);
+  }
+  .question-text {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option {
+    background: #e0ffe0;
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+  .option:hover {
+    background: #c8f5c8;
+    border-color: var(--color-primary);
+    transform: translateX(5px);
+  }
+  .option.selected {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+  }
+  .option.correct {
+    background: var(--color-success);
+    color: #fff;
+    border-color: var(--color-success);
+  }
+  .option.incorrect {
+    background: var(--color-danger);
+    color: #fff;
+    border-color: var(--color-danger);
+  }
+  .option.disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+  .feedback {
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    margin-top: 20px;
+    display: none;
+  }
+  .feedback.correct {
+    background: #d0f0d8;
+    color: #2e7d32;
+    border: 1px solid #81c784;
+  }
+  .feedback.incorrect {
+    background: #f8d7da;
+    color: #c62828;
+    border: 1px solid #ef9a9a;
+  }
+  .btn-group {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .btn {
+    padding: 12px 30px;
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: background 0.3s ease;
+    min-width: 150px;
+  }
+  .btn:hover:not(:disabled) {
+    background: #0056b3;
+  }
+  .badge {
+    display: inline-block;
+    margin: 10px 8px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    user-select: none;
+  }
+  .badge-gold {
+    background: #ffd700;
+    color: #333;
+  }
+  .badge-silver {
+    background: #c0c0c0;
+    color: #333;
+  }
+  .badge-bronze {
+    background: #cd7f32;
+    color: #fff;
+  }
+  .result-summary {
+    text-align: center;
+  }
+  .result-summary h2 {
+    font-size: 2rem;
+    color: var(--color-primary);
+    margin-bottom: 25px;
+  }
+  .result-details {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .detail-box {
+    background: #d8e8ff;
+    border-radius: 12px;
+    padding: 20px;
+    width: 180px;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--color-primary);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  @media(max-width:600px) {
+    .levels {
+      grid-template-columns: 1fr;
+    }
+    .stat-card {
+      flex: 1 1 100%;
+    }
+    .result-details {
+      flex-direction: column;
+      align-items: center;
+    }
+    .detail-box {
+      width: 85%;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Current Electricity Quest</h1>
+    <p>ICSE Class 10 Physics - Chapter: Current Electricity</p>
+  </div>
+  <div class="stats">
+    <div class="stat-card">
+      <h4>Total Score</h4>
+      <div class="value" id="totalScore">0</div>
+    </div>
+    <div class="stat-card">
+      <h4>Levels Completed</h4>
+      <div class="value" id="levelsCompleted">0 / 5</div>
+    </div>
+    <div class="stat-card">
+      <h4>Accuracy</h4>
+      <div class="value" id="accuracy">0%</div>
+    </div>
+    <div class="stat-card">
+      <h4>Badges</h4>
+      <div class="value" id="badgesEarned">0</div>
+    </div>
+  </div>
+
+  <div class="game-area">
+    <div class="menu active" id="menuScreen">
+      <h2 style="text-align: center; margin-bottom: 30px; color: var(--color-primary);">Select a Challenge Level</h2>
+      <div class="levels" id="levelsContainer"></div>
+    </div>
+
+    <div class="quiz" id="quizScreen">
+      <div class="question-header">
+        <div id="questionTitle">Question 1 of 5</div>
+        <div class="timer" id="timer">⏳ 40s</div>
+      </div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="btn-group">
+        <button class="btn" id="nextBtn" disabled>Next</button>
+        <button class="btn" id="finishBtn" style="display:none;">Finish</button>
+      </div>
+    </div>
+
+    <div class="result" id="resultScreen">
+      <div class="result-summary">
+        <h2 id="resultTitle"></h2>
+        <div class="result-details">
+          <div class="detail-box">
+            <div>Score</div>
+            <div id="resultScore">0</div>
+          </div>
+          <div class="detail-box">
+            <div>Correct Answers</div>
+            <div id="resultCorrect">0/0</div>
+          </div>
+          <div class="detail-box">
+            <div>Time Taken</div>
+            <div id="resultTime">0s</div>
+          </div>
+          <div class="detail-box">
+            <div>Accuracy</div>
+            <div id="resultAccuracy">0%</div>
+          </div>
+        </div>
+        <div id="badgeContainer"></div>
+        <div class="btn-group" style="margin-top: 30px;">
+          <button class="btn" id="retryBtn">Retry</button>
+          <button class="btn" id="menuBtn">Back to Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const gameData = {
+  levels: [
+    {
+      id: 1,
+      title: "Electric Current Basics",
+      description: "Learn concepts of electric current and charge",
+      locked: false,
+      stars: 0,
+      questions: [
+        {
+          question: "What is electric current?",
+          options: [
+            "Flow of electrons in a conductor",
+            "Flow of electric charge",
+            "Potential difference",
+            "Resistance in a wire"
+          ],
+          correct: 1,
+          explanation: "Electric current is the flow of electric charge in a conductor."
+        },
+        {
+          question: "Which unit is electric current measured in?",
+          options: [
+            "Volt",
+            "Ampere",
+            "Ohm",
+            "Coulomb"
+          ],
+          correct: 1,
+          explanation: "Electric current is measured in amperes (A)."
+        },
+        {
+          question: "What is the instrument used to measure current?",
+          options: [
+            "Voltmeter",
+            "Ammeter",
+            "Galvanometer",
+            "Ohmmeter"
+          ],
+          correct: 1,
+          explanation: "An ammeter is used to measure electric current."
+        },
+        {
+          question: "What is the charge of an electron?",
+          options: [
+            "-1.6 × 10⁻¹⁹ C",
+            "+1.6 × 10⁻¹⁹ C",
+            "-1.6 × 10⁻¹⁸ C",
+            "0"
+          ],
+          correct: 0,
+          explanation: "An electron carries a charge of -1.6 × 10⁻¹⁹ coulombs."
+        },
+        {
+          question: "What is the direction of conventional current?",
+          options: [
+            "Direction of electron flow",
+            "Opposite direction of electron flow",
+            "Same as magnetic field lines",
+            "Random direction"
+          ],
+          correct: 1,
+          explanation: "Conventional current flows opposite to the direction of electron flow."
+        }
+      ]
+    },
+    {
+      id: 2,
+      title: "Ohm's Law and Resistance",
+      description: "Understand Ohm's law and resistance concepts",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "What does Ohm’s law state?",
+          options: [
+            "Current is directly proportional to voltage at constant temperature",
+            "Voltage is directly proportional to resistance",
+            "Resistance decreases with voltage",
+            "Current is inversely proportional to voltage"
+          ],
+          correct: 0,
+          explanation: "Ohm's law states current is directly proportional to voltage at constant temperature."
+        },
+        {
+          question: "What is the unit of resistance?",
+          options: [
+            "Ohm",
+            "Watt",
+            "Volt",
+            "Ampere"
+          ],
+          correct: 0,
+          explanation: "Resistance is measured in ohms (Ω)."
+        },
+        {
+          question: "If voltage is constant and resistance increases, current:",
+          options: [
+            "Increases",
+            "Decreases",
+            "Remains unchanged",
+            "Doubles"
+          ],
+          correct: 1,
+          explanation: "According to Ohm's law, current decreases if resistance increases keeping voltage constant."
+        },
+        {
+          question: "Resistance depends on:",
+          options: [
+            "Material, length, cross-sectional area and temperature",
+            "Voltage and current",
+            "Resistance only",
+            "Voltage only"
+          ],
+          correct: 0,
+          explanation: "Resistance depends on material, length, cross-sectional area and temperature."
+        },
+        {
+          question: "Resistivity is:",
+          options: [
+            "Resistance of a conductor",
+            "Resistance per unit length",
+            "Property of a material to resist current",
+            "Voltage per unit current"
+          ],
+          correct: 2,
+          explanation: "Resistivity is a material property describing how much it resists electric current."
+        }
+      ]
+    },
+    {
+      id: 3,
+      title: "Series and Parallel Circuits",
+      description: "Learn differences between series and parallel circuits",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "In a series circuit, the current is:",
+          options: [
+            "Same everywhere",
+            "Different at each segment",
+            "Zero",
+            "Higher in longer wires"
+          ],
+          correct: 0,
+          explanation: "In a series circuit, current is the same at all points."
+        },
+        {
+          question: "In parallel circuits, the voltage across branches is:",
+          options: [
+            "Same across all branches",
+            "Different",
+            "Zero",
+            "Doubled"
+          ],
+          correct: 0,
+          explanation: "Voltage across each branch in parallel circuits is the same."
+        },
+        {
+          question: "Total resistance in series is:",
+          options: [
+            "Sum of individual resistances",
+            "Product of resistances",
+            "Resistance of biggest resistor",
+            "Inverse of sum of reciprocals"
+          ],
+          correct: 0,
+          explanation: "Total resistance in series is sum of individual resistors."
+        },
+        {
+          question: "Total resistance in parallel is:",
+          options: [
+            "Sum of individual resistances",
+            "Inverse of sum of reciprocals",
+            "Product of resistances",
+            "Same as smallest resistance"
+          ],
+          correct: 1,
+          explanation: "Total resistance in parallel = 1 / (sum of 1/R)."
+        },
+        {
+          question: "Current in parallel branches is:",
+          options: [
+            "Same in each branch",
+            "Add up to total current",
+            "Zero in some branches",
+            "Always equal to voltage"
+          ],
+          correct: 1,
+          explanation: "Currents through parallel branches add up to total current."
+        }
+      ]
+    },
+    {
+      id: 4,
+      title: "Electric Power",
+      description: "Understand electric power and energy",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "Electric power is defined as:",
+          options: [
+            "Current × Voltage",
+            "Voltage × Resistance",
+            "Current × Resistance",
+            "Voltage / Current"
+          ],
+          correct: 0,
+          explanation: "Electric power = current × voltage."
+        },
+        {
+          question: "Unit of electric power is:",
+          options: [
+            "Watt",
+            "Joule",
+            "Ampere",
+            "Volt"
+          ],
+          correct: 0,
+          explanation: "Power is measured in watts (W)."
+        },
+        {
+          question: "Electric energy consumed = power × time. Unit of energy is:",
+          options: [
+            "Joule",
+            "Watt",
+            "Kilowatt-hour",
+            "Ampere"
+          ],
+          correct: 2,
+          explanation: "Electric energy is measured in kilowatt-hours (kWh)."
+        },
+        {
+          question: "A 100W bulb uses how much energy in 10 hours?",
+          options: [
+            "1 kWh",
+            "10 kWh",
+            "100 kWh",
+            "0.1 kWh"
+          ],
+          correct: 0,
+          explanation: "Energy = 100W × 10h = 1000Wh = 1kWh."
+        },
+        {
+          question: "Electric power can also be expressed as:",
+          options: [
+            "I²R or V²/R",
+            "IR or VR",
+            "IV or VR",
+            "I² + R"
+          ],
+          correct: 0,
+          explanation: "Power = I²R or V²/R using Ohm's law."
+        }
+      ]
+    },
+    {
+      id: 5,
+      title: "Numerical Problems",
+      description: "Practice numerical problems on current electricity",
+      locked: true,
+      stars: 0,
+      questions: [
+        {
+          question: "Calculate the current when 12 C charge flows in 4 seconds.",
+          options: [
+            "3 A",
+            "48 A",
+            "0.33 A",
+            "16 A"
+          ],
+          correct: 0,
+          explanation: "I = Q/t = 12/4 = 3 amperes."
+        },
+        {
+          question: "A 60W bulb connected to a 240V supply draws what current?",
+          options: [
+            "0.25 A",
+            "4 A",
+            "60 A",
+            "15 A"
+          ],
+          correct: 0,
+          explanation: "I = P/V = 60/240 = 0.25 amperes."
+        },
+        {
+          question: "Resistance of 10Ω when 2A current is passing. Voltage is:",
+          options: [
+            "5 V",
+            "20 V",
+            "40 V",
+            "10 V"
+          ],
+          correct: 1,
+          explanation: "V = IR = 2 × 10 = 20 volts."
+        },
+        {
+          question: "Power if current is 3A and voltage is 12V?",
+          options: [
+            "36 W",
+            "15 W",
+            "4 W",
+            "9 W"
+          ],
+          correct: 0,
+          explanation: "Power = IV = 3 × 12 = 36 watts."
+        },
+        {
+          question: "Equivalent resistance of two 5Ω resistors in parallel is:",
+          options: [
+            "2.5 Ω",
+            "10 Ω",
+            "5 Ω",
+            "1 Ω"
+          ],
+          correct: 0,
+          explanation: "R_eq = (R1 × R2) / (R1 + R2) = 25 / 10 = 2.5 Ω."
+        }
+      ]
+    }
+  ]
+};
+
+let currentLevel = null;
+let currentQuestionIndex = 0;
+let score = 0;
+let correctAnswers = 0;
+let totalAttempts = 0;
+let totalCorrect = 0;
+let timeRemaining = 40;
+let timerInterval = null;
+let startTime = 0;
+
+const menuScreen = document.getElementById('menuScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+
+const levelsContainer = document.getElementById('levelsContainer');
+const questionTitle = document.getElementById('questionTitle');
+const timerDisplay = document.getElementById('timer');
+const questionText = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+const feedback = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const finishBtn = document.getElementById('finishBtn');
+
+const totalScoreEl = document.getElementById('totalScore');
+const levelsCompletedEl = document.getElementById('levelsCompleted');
+const accuracyEl = document.getElementById('accuracy');
+const badgesEarnedEl = document.getElementById('badgesEarned');
+
+const resultTitle = document.getElementById('resultTitle');
+const resultScore = document.getElementById('resultScore');
+const resultCorrect = document.getElementById('resultCorrect');
+const resultTime = document.getElementById('resultTime');
+const resultAccuracy = document.getElementById('resultAccuracy');
+const badgeContainer = document.getElementById('badgeContainer');
+
+function initGame() {
+  loadProgress();
+  renderLevels();
+  updateStats();
+  showMenu();
+}
+
+function renderLevels() {
+  levelsContainer.innerHTML = '';
+  gameData.levels.forEach(level => {
+    const levelBox = document.createElement('div');
+    levelBox.className = 'level-box' + (level.locked ? ' locked' : '');
+    levelBox.innerHTML = `<h3>${level.title}</h3><p>${level.description}</p><div class="stars">${
+      '⭐'.repeat(level.stars)}${'☆'.repeat(3 - level.stars)}</div>`;
+    if (!level.locked) {
+      levelBox.addEventListener('click', () => startLevel(level.id));
+    }
+    levelsContainer.appendChild(levelBox);
+  });
+}
+
+function startLevel(levelId) {
+  currentLevel = gameData.levels.find(l => l.id === levelId);
+  currentQuestionIndex = 0;
+  score = 0;
+  correctAnswers = 0;
+  startTime = Date.now();
+
+  menuScreen.classList.remove('active');
+  resultScreen.classList.remove('active');
+  quizScreen.classList.add('active');
+
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentQuestionIndex >= currentLevel.questions.length) {
+    showResults();
+    return;
+  }
+
+  const q = currentLevel.questions[currentQuestionIndex];
+  questionTitle.textContent = `Question ${currentQuestionIndex + 1} of ${currentLevel.questions.length}`;
+  questionText.textContent = q.question;
+  timerDisplay.textContent = `⏳ ${timeRemaining}s`;
+  feedback.style.display = 'none';
+  nextBtn.disabled = true;
+  finishBtn.style.display = 'none';
+  nextBtn.style.display = 'inline-block';
+
+  optionsContainer.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    let optDiv = document.createElement('div');
+    optDiv.className = 'option';
+    optDiv.textContent = opt;
+    optDiv.addEventListener('click', () => selectAnswer(i));
+    optionsContainer.appendChild(optDiv);
+  });
+
+  timeRemaining = 40;
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    timerDisplay.textContent = `⏳ ${timeRemaining}s`;
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      selectAnswer(-1);
+    }
+  }, 1000);
+}
+
+let answered = false;
+
+function selectAnswer(choice) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const q = currentLevel.questions[currentQuestionIndex];
+  const optionsDivs = document.querySelectorAll('.option');
+
+  optionsDivs.forEach((optDiv, idx) => {
+    optDiv.classList.add('disabled');
+    if (idx === q.correct) optDiv.classList.add('correct');
+    if (idx === choice && idx !== q.correct) optDiv.classList.add('incorrect');
+  });
+
+  totalAttempts++;
+  if (choice === q.correct) {
+    correctAnswers++;
+    totalCorrect++;
+    let timeBonus = timeRemaining * 2;
+    score += 100 + timeBonus;
+    feedback.textContent = `✅ Correct! ${q.explanation} (+${100 + timeBonus} points)`;
+    feedback.className = 'feedback correct';
+  } else {
+    feedback.textContent = `❌ Incorrect. ${q.explanation}`;
+    feedback.className = 'feedback incorrect';
+  }
+  feedback.style.display = 'block';
+
+  if (currentQuestionIndex < currentLevel.questions.length - 1) {
+    nextBtn.disabled = false;
+    nextBtn.style.display = 'inline-block';
+    finishBtn.style.display = 'none';
+  } else {
+    nextBtn.style.display = 'none';
+    finishBtn.style.display = 'inline-block';
+    finishBtn.disabled = false;
+  }
+}
+
+nextBtn.addEventListener('click', () => {
+  answered = false;
+  currentQuestionIndex++;
+  showQuestion();
+});
+
+finishBtn.addEventListener('click', () => {
+  showResults();
+});
+
+function showResults() {
+  clearInterval(timerInterval);
+  quizScreen.classList.remove('active');
+  resultScreen.classList.add('active');
+
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const accuracy = Math.round((correctAnswers / currentLevel.questions.length) * 100);
+
+  if (accuracy >= 80) currentLevel.stars = 3;
+  else if (accuracy >= 60) currentLevel.stars = 2;
+  else if (accuracy >= 40) currentLevel.stars = 1;
+
+  if (currentLevel.id < gameData.levels.length && currentLevel.stars > 0) {
+    gameData.levels[currentLevel.id].locked = false; // unlock next level
+  }
+
+  resultTitle.textContent = accuracy >= 80 ? '🎉 Excellent! You Mastered Current Electricity!' :
+    accuracy >= 60 ? '👍 Good Job! Keep Practicing!' :
+    accuracy >= 40 ? '💪 Not Bad! Try Again!' : '📚 Needs Improvement! Study More!';
+
+  resultScore.textContent = score;
+  resultCorrect.textContent = `${correctAnswers}/${currentLevel.questions.length}`;
+  resultTime.textContent = `${elapsed}s`;
+  resultAccuracy.textContent = `${accuracy}%`;
+
+  badgeContainer.innerHTML = '';
+  if (currentLevel.stars === 3) badgeContainer.innerHTML += `<span class="badge badge-gold">🏆 Current Electricity Master</span>`;
+  else if (currentLevel.stars === 2) badgeContainer.innerHTML += `<span class="badge badge-silver">🥈 Well Done</span>`;
+  else if (currentLevel.stars === 1) badgeContainer.innerHTML += `<span class="badge badge-bronze">🥉 Good Start</span>`;
+
+  if (elapsed < 100) badgeContainer.innerHTML += `<span class="badge badge-gold">⚡ Speed Learner</span>`;
+
+  saveProgress();
+  updateStats();
+}
+
+document.getElementById('retryBtn').addEventListener('click', () => {
+  resultScreen.classList.remove('active');
+  quizScreen.classList.add('active');
+  currentQuestionIndex = 0;
+  score = 0;
+  correctAnswers = 0;
+  startTime = Date.now();
+  answered = false;
+  showQuestion();
+});
+
+document.getElementById('menuBtn').addEventListener('click', () => {
+  resultScreen.classList.remove('active');
+  menuScreen.classList.add('active');
+  renderLevels();
+});
+
+function updateStats() {
+  const completed = gameData.levels.filter(l => l.stars > 0).length;
+  const stars = gameData.levels.reduce((sum, l) => sum + l.stars, 0);
+  const accuracy = totalAttempts>0 ? Math.round((totalCorrect/totalAttempts) * 100) : 0;
+  const badges = gameData.levels.filter(l => l.stars === 3).length;
+
+  totalScoreEl.textContent = stars * 100;
+  levelsCompletedEl.textContent = `${completed} / ${gameData.levels.length}`;
+  accuracyEl.textContent = accuracy + '%';
+  badgesEarnedEl.textContent = badges;
+}
+
+function saveProgress() {
+  const progress = {
+    levels: gameData.levels.map(l => ({id: l.id, stars: l.stars, locked: l.locked})),
+    totalAttempts, totalCorrect
+  };
+  localStorage.setItem('currentElectricityQuestProgress', JSON.stringify(progress));
+}
+
+function loadProgress() {
+  const data = localStorage.getItem('currentElectricityQuestProgress');
+  if (!data) return;
+  const progress = JSON.parse(data);
+  progress.levels.forEach(lvl => {
+    const level = gameData.levels.find(l => l.id === lvl.id);
+    if (level) {
+      level.stars = lvl.stars;
+      level.locked = lvl.locked;
+    }
+  });
+  totalAttempts = progress.totalAttempts || 0;
+  totalCorrect = progress.totalCorrect || 0;
+}
+
+function showMenu() {
+  menuScreen.classList.add('active');
+  quizScreen.classList.remove('active');
+  resultScreen.classList.remove('active');
+  renderLevels();
+}
+
+initGame();
+</script>
+</body>
+</html>
